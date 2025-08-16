@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>بازی جمع و تفریق</title>
+    <link
+      href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
+      rel="stylesheet"
+    />
+    <style>
+      body,
+      button,
+      div,
+      h1,
+      #question,
+      #result {
+        font-family: "Vazirmatn", sans-serif;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: linear-gradient(135deg, #a8dadc, #f4a261);
+        text-align: center;
+        overflow-x: hidden;
+        padding-bottom: 50px;
+        min-height: 100vh;
+      }
+      h1 {
+        color: #1d3557;
+        margin-top: 20px;
+        font-size: 1.8rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      #game-container {
+        background: #fff;
+        border-radius: 20px;
+        padding: 20px;
+        width: 95%;
+        max-width: 500px;
+        margin: 20px auto;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      }
+      #question {
+        font-size: 1.5rem;
+        margin: 20px 0;
+        font-weight: bold;
+        color: #333;
+        direction: ltr;
+      }
+      .option {
+        display: block;
+        margin: 10px auto;
+        padding: 14px;
+        width: 90%;
+        max-width: 300px;
+        background: #ffd166;
+        border: none;
+        border-radius: 15px;
+        font-size: 1.3rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      .option:hover {
+        background: #ffb347;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+      }
+      #result {
+        font-size: 1rem;
+        margin-top: 20px;
+        text-align: left;
+        word-break: break-word;
+      }
+      .correct {
+        animation: correctEffect 0.5s;
+        background: #06d6a0 !important;
+      }
+      .wrong {
+        animation: wrongEffect 0.4s;
+        background: #ef476f !important;
+      }
+      @keyframes correctEffect {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      @keyframes wrongEffect {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-5px);
+        }
+        75% {
+          transform: translateX(5px);
+        }
+      }
+
+      .wrong-card {
+        background: linear-gradient(120deg, #ff9a9e, #fad0c4);
+        border-radius: 15px;
+        padding: 10px 15px;
+        margin: 8px 0;
+        font-size: 1rem;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .spark {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+
+      .progress-container {
+        width: 95%;
+        height: 25px;
+        background: #ddd;
+        border-radius: 15px;
+        margin: 15px auto;
+      }
+      .progress-bar {
+        height: 100%;
+        background: #06d6a0;
+        width: 0%;
+        border-radius: 15px;
+        text-align: center;
+        color: white;
+        line-height: 25px;
+        font-weight: bold;
+        transition: width 0.5s ease;
+      }
+
+      #time-container {
+        width: 95%;
+        height: 25px;
+        background: #ddd;
+        border-radius: 15px;
+        margin: 10px auto;
+        overflow: hidden;
+        position: relative;
+      }
+      #time-bar {
+        height: 100%;
+        width: 100%;
+        background: #118ab2;
+        border-radius: 15px;
+        transition: width 1s linear;
+      }
+      .blink {
+        animation: blinkAnim 0.5s linear infinite alternate;
+      }
+      @keyframes blinkAnim {
+        0% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0.3;
+        }
+      }
+
+      #score-bar {
+        width: 95%;
+        height: 40px;
+        background: #06d6a0;
+        border-radius: 20px;
+        margin: 10px auto;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        font-weight: bold;
+        color: #1d3557;
+        font-size: 1.2rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .difficulty-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin: 15px 0;
+        flex-wrap: wrap;
+      }
+      .difficulty-btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: bold;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      .difficulty-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+      .difficulty-btn.active {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.8);
+      }
+      #easy-btn {
+        background: #83c5be;
+        color: #fff;
+      }
+      #medium-btn {
+        background: #ffd166;
+        color: #333;
+      }
+      #hard-btn {
+        background: #ef476f;
+        color: #fff;
+      }
+      #current-level {
+        font-weight: bold;
+        margin: 10px 0;
+        font-size: 1.2rem;
+        color: #1d3557;
+      }
+
+      @media (max-width: 600px) {
+        body {
+          background: #a8dadc;
+          padding: 10px;
+        }
+        #game-container {
+          padding: 15px;
+        }
+        h1 {
+          font-size: 1.5rem;
+          margin-top: 10px;
+        }
+        .option {
+          padding: 15px;
+          font-size: 1.2rem;
+          min-height: 50px;
+        }
+        #question {
+          font-size: 1.2rem;
+        }
+        #score-bar {
+          font-size: 1rem;
+        }
+        .difficulty-buttons {
+          gap: 5px;
+        }
+        .difficulty-btn {
+          padding: 6px 12px;
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🎯 بازی جمع و تفریق</h1>
+
+    <div id="score-bar">
+      <div>امتیاز: <span id="score-value">۰</span></div>
+      <div>بیشترین: <span id="high-score">۰</span></div>
+    </div>
+
+    <div id="game-container">
+      <div id="current-level">سطح: ساده</div>
+      <div class="difficulty-buttons">
+        <button id="easy-btn" class="difficulty-btn active">ساده</button>
+        <button id="medium-btn" class="difficulty-btn">متوسط</button>
+        <button id="hard-btn" class="difficulty-btn">سخت</button>
+      </div>
+      <div id="timer">
+        <div id="time-container"><div id="time-bar"></div></div>
+      </div>
+      <div id="question">برای شروع بازی دکمه شروع را بزنید</div>
+      <button
+        id="start-btn"
+        class="option"
+        style="background: #118ab2; color: white"
+      >
+        شروع
+      </button>
+      <div id="options"></div>
+      <div id="result"></div>
+    </div>
+
+    <audio
+      id="correct-sound"
+      src="https://cdn.pixabay.com/audio/2022/03/10/audio_2318350b97.mp3"
+    ></audio>
+    <audio
+      id="wrong-sound"
+      src="https://cdn.pixabay.com/audio/2022/01/18/audio_3e20685eb0.mp3"
+    ></audio>
+
+    <script>
+      function toPersianDigits(num) {
+        return num.toString().replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+      }
+
+      let timeLeft = 60,
+        scoreCorrect = 0,
+        scoreWrong = 0,
+        score = 0,
+        highScores = JSON.parse(localStorage.getItem("highScores")) || {
+          easy: 0,
+          medium: 0,
+          hard: 0,
+        },
+        timerInterval,
+        history = [],
+        difficulty = "easy",
+        gameActive = false;
+
+      // Update high score display initially
+      document.getElementById("high-score").textContent = toPersianDigits(
+        highScores.easy
+      );
+
+      const questionEl = document.getElementById("question");
+      const optionsEl = document.getElementById("options");
+      const resultEl = document.getElementById("result");
+      const startBtn = document.getElementById("start-btn");
+      const correctSound = document.getElementById("correct-sound");
+      const wrongSound = document.getElementById("wrong-sound");
+      const timeBar = document.getElementById("time-bar");
+      const easyBtn = document.getElementById("easy-btn");
+      const mediumBtn = document.getElementById("medium-btn");
+      const hardBtn = document.getElementById("hard-btn");
+      const currentLevelEl = document.getElementById("current-level");
+
+      // Set up difficulty buttons
+      easyBtn.addEventListener("click", () => setDifficulty("easy"));
+      mediumBtn.addEventListener("click", () => setDifficulty("medium"));
+      hardBtn.addEventListener("click", () => setDifficulty("hard"));
+
+      function setDifficulty(level) {
+        difficulty = level;
+        // Update active button
+        easyBtn.classList.remove("active");
+        mediumBtn.classList.remove("active");
+        hardBtn.classList.remove("active");
+        if (level === "easy") {
+          easyBtn.classList.add("active");
+          currentLevelEl.textContent = "سطح: ساده";
+          currentLevelEl.style.color = "#83c5be";
+        } else if (level === "medium") {
+          mediumBtn.classList.add("active");
+          currentLevelEl.textContent = "سطح: متوسط";
+          currentLevelEl.style.color = "#ffd166";
+        } else {
+          hardBtn.classList.add("active");
+          currentLevelEl.textContent = "سطح: سخت";
+          currentLevelEl.style.color = "#ef476f";
+        }
+        // Update high score display
+        document.getElementById("high-score").textContent = toPersianDigits(
+          highScores[level]
+        );
+      }
+
+      startBtn.addEventListener("click", startGame);
+
+      function startGame() {
+        gameActive = true;
+        startBtn.style.display = "none";
+        document.querySelector(".difficulty-buttons").style.display = "none";
+        scoreCorrect = 0;
+        scoreWrong = 0;
+        score = 0;
+        history = [];
+        timeLeft = 60;
+        document.getElementById("score-value").textContent =
+          toPersianDigits(score);
+        resultEl.textContent = "";
+        generateQuestion();
+        updateTimeBar();
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          updateTimeBar();
+        }, 1000);
+      }
+
+      function updateTimeBar() {
+        let percent = (timeLeft / 60) * 100;
+        timeBar.style.width = percent + "%";
+        if (timeLeft <= 10) {
+          timeBar.style.background = "#ef476f";
+          timeBar.classList.add("blink");
+        } else {
+          timeBar.style.background = "#118ab2";
+          timeBar.classList.remove("blink");
+        }
+
+        if (timeLeft <= 0 && gameActive) {
+          clearInterval(timerInterval);
+          gameActive = false;
+          endGame();
+        }
+      }
+
+      function randomChoice(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function generateQuestion() {
+        if (!gameActive) return;
+
+        optionsEl.innerHTML = "";
+        let question, correctAnswer;
+        function tryAgain() {
+          setTimeout(generateQuestion, 10);
+        }
+
+        if (difficulty === "easy") {
+          let n1 = Math.floor(Math.random() * 21);
+          let n2 = Math.floor(Math.random() * 21);
+          let op = Math.random() > 0.5 ? "+" : "-";
+          correctAnswer = op === "+" ? n1 + n2 : n1 - n2;
+          if (correctAnswer < 0 || correctAnswer > 20) return tryAgain();
+          question = `${toPersianDigits(n1)} ${op} ${toPersianDigits(n2)} = ؟`;
+        } else if (difficulty === "medium") {
+          let questionType = Math.random();
+
+          if (questionType < 0.6) {
+            // 60% chance for two-digit + one-digit
+            let twoDigit = Math.floor(Math.random() * 41) + 10; // 10-50
+            let oneDigit = Math.floor(Math.random() * 9) + 1; // 1-9
+            correctAnswer = twoDigit + oneDigit;
+            question = `${toPersianDigits(twoDigit)} + ${toPersianDigits(
+              oneDigit
+            )} = ؟`;
+          } else if (questionType < 0.9) {
+            // 30% chance for two-digit - one-digit
+            let twoDigit = Math.floor(Math.random() * 41) + 10; // 10-50
+            let oneDigit = Math.floor(Math.random() * 9) + 1; // 1-9
+            correctAnswer = twoDigit - oneDigit;
+            question = `${toPersianDigits(twoDigit)} - ${toPersianDigits(
+              oneDigit
+            )} = ؟`;
+          } else {
+            // 10% chance for original medium questions
+            let op = randomChoice(["+", "-"]);
+            let n1 = Math.floor(Math.random() * 11);
+            let n2 = Math.floor(Math.random() * 21);
+            correctAnswer = op === "+" ? n1 + n2 : n2 - n1;
+            if (correctAnswer < 0 || correctAnswer > 30) return tryAgain();
+            question = `${toPersianDigits(n2)} ${op} ${toPersianDigits(
+              n1
+            )} = ؟`;
+          }
+        } else if (difficulty === "hard") {
+          let type = Math.floor(Math.random() * 5) + 1;
+          switch (type) {
+            case 1: {
+              // جمع دو عدد مضرب 10
+              let n = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+              let n1 = randomChoice(n);
+              let n2 = randomChoice(n);
+              correctAnswer = n1 + n2;
+              question = `${toPersianDigits(n1)} + ${toPersianDigits(n2)} = ؟`;
+              break;
+            }
+            case 2: {
+              // جمع مضرب 10 با مضرب 5
+              let n10 = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+              let n5 = [5, 15, 25, 35, 45, 55, 65, 75, 85, 95];
+              let n1 = randomChoice(n10);
+              let n2 = randomChoice(n5);
+              correctAnswer = n1 + n2;
+              if (correctAnswer > 100) return tryAgain();
+              question = `${toPersianDigits(n1)} + ${toPersianDigits(n2)} = ؟`;
+              break;
+            }
+            case 3: {
+              // جمع سه عدد مضرب 5
+              let n5 = [
+                5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80,
+                85, 90, 95,
+              ];
+              let nums = [randomChoice(n5), randomChoice(n5), randomChoice(n5)];
+              correctAnswer = nums[0] + nums[1] + nums[2];
+              if (correctAnswer > 100) return tryAgain();
+              question = `${toPersianDigits(nums[0])} + ${toPersianDigits(
+                nums[1]
+              )} + ${toPersianDigits(nums[2])} = ؟`;
+              break;
+            }
+            case 4: {
+              // ترکیب جمع و تفریق با مضرب 5 و 10
+              let n10 = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+              let n5 = [5, 15, 25, 35, 45, 55, 65, 75, 85, 95];
+              let nums = [
+                randomChoice(n10),
+                randomChoice(n5),
+                randomChoice(n5),
+              ];
+              let ops = [randomChoice(["+", "-"]), randomChoice(["+", "-"])];
+              correctAnswer = eval(
+                `${nums[0]}${ops[0]}${nums[1]}${ops[1]}${nums[2]}`
+              );
+              if (correctAnswer < 0 || correctAnswer > 100) return tryAgain();
+              question = `${toPersianDigits(nums[0])}${ops[0]}${toPersianDigits(
+                nums[1]
+              )}${ops[1]}${toPersianDigits(nums[2])} = ؟`;
+              break;
+            }
+            case 5: {
+              // تفریق مضرب 10 از مضرب 10
+              let n = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+              let n1 = randomChoice(n);
+              let n2 = randomChoice(n);
+              correctAnswer = n1 - n2;
+              if (correctAnswer < 0) return tryAgain();
+              question = `${toPersianDigits(n1)} - ${toPersianDigits(n2)} = ؟`;
+              break;
+            }
+          }
+        }
+
+        let answers = [correctAnswer];
+        while (answers.length < 4) {
+          let w = Math.floor(
+            Math.random() * (difficulty === "hard" ? 101 : 51)
+          );
+          if (!answers.includes(w)) answers.push(w);
+        }
+        answers.sort(() => Math.random() - 0.5);
+
+        answers.forEach((ans) => {
+          let btn = document.createElement("button");
+          btn.textContent = toPersianDigits(ans);
+          btn.classList.add("option");
+          btn.addEventListener("click", () =>
+            checkAnswer(btn, ans, {
+              question,
+              correctAnswer,
+              chosenAnswer: ans,
+            })
+          );
+          optionsEl.appendChild(btn);
+        });
+        questionEl.textContent = question;
+      }
+
+      function checkAnswer(button, chosen, qData) {
+        if (!gameActive || timeLeft <= 0) return;
+
+        history.push(qData);
+        if (chosen === qData.correctAnswer) {
+          scoreCorrect++;
+          score++;
+          button.classList.add("correct");
+          correctSound.play();
+          showSparks(button);
+          document.getElementById("score-value").textContent =
+            toPersianDigits(score);
+
+          if (score > highScores[difficulty]) {
+            highScores[difficulty] = score;
+            localStorage.setItem("highScores", JSON.stringify(highScores));
+            document.getElementById("high-score").textContent =
+              toPersianDigits(score);
+          }
+        } else {
+          scoreWrong++;
+          button.classList.add("wrong");
+          wrongSound.play();
+        }
+
+        if (gameActive && timeLeft > 0) {
+          setTimeout(generateQuestion, 500);
+        }
+      }
+
+      function showSparks(btn) {
+        const rect = btn.getBoundingClientRect();
+        for (let i = 0; i < 20; i++) {
+          let spark = document.createElement("span");
+          spark.className = "spark";
+          spark.style.left = rect.left + rect.width / 2 + "px";
+          spark.style.top = rect.top + "px";
+          spark.style.background = randomChoice([
+            "#ff3c00",
+            "#fffd00",
+            "#00ffea",
+            "#ff00f0",
+            "#ff7f50",
+          ]);
+          document.body.appendChild(spark);
+          let dx = (Math.random() - 0.5) * 200,
+            dy = -Math.random() * 200 - 50;
+          spark.animate(
+            [
+              { transform: `translate(0px,0px) scale(1)`, opacity: 1 },
+              {
+                transform: `translate(${dx}px,${dy}px) scale(0.3)`,
+                opacity: 0,
+              },
+            ],
+            { duration: 1000, easing: "ease-out" }
+          );
+          setTimeout(() => spark.remove(), 1000);
+        }
+      }
+
+      function endGame() {
+        gameActive = false;
+        clearInterval(timerInterval);
+        optionsEl.innerHTML = "";
+        questionEl.textContent = "پایان بازی 🎉";
+        let wrongHTML = "";
+        history.forEach((q) => {
+          if (q.chosenAnswer !== q.correctAnswer) {
+            wrongHTML += `<div class="wrong-card">جواب شما: ${toPersianDigits(
+              q.chosenAnswer
+            )} ⬅ پاسخ درست: ${toPersianDigits(
+              q.correctAnswer
+            )}<span class="question-line">سوال: ${q.question}</span></div>`;
+          }
+        });
+        let percent = Math.round(
+          (scoreCorrect / (scoreCorrect + scoreWrong || 1)) * 100
+        );
+        resultEl.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;margin-top:20px;"><div style="width:95%;"><h3 style="margin:0 0 10px 0;text-align:center;">گزارش غلط‌ها ❌</h3>${
+          wrongHTML || "<p>هیچ سوال غلط نبود</p>"
+        }</div><div class="progress-container"><div class="progress-bar" style="width:${percent}%">${toPersianDigits(
+          percent
+        )}٪</div></div></div>`;
+        startBtn.textContent = "بازی دوباره";
+        startBtn.style.display = "block";
+        document.querySelector(".difficulty-buttons").style.display = "flex";
+      }
+    </script>
+  </body>
+</html>
