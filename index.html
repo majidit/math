@@ -3,302 +3,743 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>بازی جمع و تفریق</title>
+    <title>🎮 بازی ریاضی کلاس اولی‌ها</title>
     <link
       href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
       rel="stylesheet"
     />
     <style>
+      :root {
+        --primary-color: #6c5ce7;
+        --secondary-color: #00cec9;
+        --success-color: #00b894;
+        --warning-color: #fdcb6e;
+        --danger-color: #ff7675;
+        --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --card-bg: rgba(255, 255, 255, 0.95);
+        --shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        --border-radius: 25px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
       body,
       button,
       div,
       h1,
-      #question,
-      #result {
+      h2,
+      h3,
+      p,
+      span {
         font-family: "Vazirmatn", sans-serif;
-        margin: 0;
-        padding: 0;
       }
+
       body {
-        background: linear-gradient(135deg, #a8dadc, #f4a261);
-        text-align: center;
-        overflow-x: hidden;
-        padding-bottom: 50px;
+        background: var(--bg-gradient);
         min-height: 100vh;
-      }
-      h1 {
-        color: #1d3557;
-        margin-top: 20px;
-        font-size: 1.8rem;
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-      }
-      #game-container {
-        background: #fff;
-        border-radius: 20px;
-        padding: 20px;
-        width: 95%;
-        max-width: 500px;
-        margin: 20px auto;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-      }
-      #question {
-        font-size: 1.5rem;
-        margin: 20px 0;
-        font-weight: bold;
-        color: #333;
-        direction: ltr;
-      }
-      .option {
-        display: block;
-        margin: 10px auto;
-        padding: 14px;
-        width: 90%;
-        max-width: 300px;
-        background: #ffd166;
-        border: none;
-        border-radius: 15px;
-        font-size: 1.3rem;
-        cursor: pointer;
-        transition: all 0.3s;
+        overflow-x: hidden;
         position: relative;
+      }
+
+      /* Animated Background */
+      .bg-shapes {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
         overflow: hidden;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
       }
-      .option:hover {
-        background: #ffb347;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+
+      .shape {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.3;
+        animation: float 20s infinite ease-in-out;
       }
-      #result {
-        font-size: 1rem;
-        margin-top: 20px;
-        text-align: left;
-        word-break: break-word;
+
+      .shape:nth-child(1) {
+        width: 100px;
+        height: 100px;
+        background: #ffd700;
+        top: 10%;
+        left: 10%;
+        animation-delay: 0s;
       }
-      .correct {
-        animation: correctEffect 0.5s;
-        background: #06d6a0 !important;
+
+      .shape:nth-child(2) {
+        width: 150px;
+        height: 150px;
+        background: #ff6b6b;
+        top: 60%;
+        right: 10%;
+        animation-delay: 5s;
       }
-      .wrong {
-        animation: wrongEffect 0.4s;
-        background: #ef476f !important;
+
+      .shape:nth-child(3) {
+        width: 80px;
+        height: 80px;
+        background: #4ecdc4;
+        bottom: 20%;
+        left: 20%;
+        animation-delay: 10s;
       }
-      @keyframes correctEffect {
-        0% {
-          transform: scale(1);
-        }
-        50% {
-          transform: scale(1.1);
-        }
-        100% {
-          transform: scale(1);
-        }
+
+      .shape:nth-child(4) {
+        width: 120px;
+        height: 120px;
+        background: #a8e6cf;
+        top: 30%;
+        right: 30%;
+        animation-delay: 15s;
       }
-      @keyframes wrongEffect {
+
+      @keyframes float {
         0%,
         100% {
-          transform: translateX(0);
+          transform: translateY(0) rotate(0deg);
         }
-        25% {
-          transform: translateX(-5px);
-        }
-        75% {
-          transform: translateX(5px);
+        50% {
+          transform: translateY(-30px) rotate(180deg);
         }
       }
 
-      .wrong-card {
-        background: linear-gradient(120deg, #ff9a9e, #fad0c4);
-        border-radius: 15px;
-        padding: 10px 15px;
-        margin: 8px 0;
-        font-size: 1rem;
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
-        text-align: center;
+      /* Main Container */
+      .main-container {
         position: relative;
-        overflow: hidden;
+        z-index: 1;
+        padding: 20px;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      /* Header */
+      .header {
+        text-align: center;
+        margin-bottom: 20px;
+        animation: slideDown 0.8s ease-out;
+      }
+
+      .header h1 {
+        color: #fff;
+        font-size: 2.2rem;
+        text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+        margin-bottom: 10px;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Score Board */
+      .score-board {
+        display: flex;
+        justify-content: space-between;
+        background: var(--card-bg);
+        padding: 15px 25px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 20px;
+        animation: fadeIn 1s ease-out;
+      }
+
+      .score-item {
         display: flex;
         flex-direction: column;
         align-items: center;
       }
 
-      .spark {
-        position: absolute;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        pointer-events: none;
+      .score-label {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 5px;
       }
 
-      .progress-container {
-        width: 95%;
-        height: 25px;
-        background: #ddd;
-        border-radius: 15px;
-        margin: 15px auto;
-      }
-      .progress-bar {
-        height: 100%;
-        background: #06d6a0;
-        width: 0%;
-        border-radius: 15px;
-        text-align: center;
-        color: white;
-        line-height: 25px;
+      .score-value {
+        font-size: 1.8rem;
         font-weight: bold;
-        transition: width 0.5s ease;
+        color: var(--primary-color);
       }
 
-      #time-container {
-        width: 95%;
-        height: 25px;
-        background: #ddd;
-        border-radius: 15px;
-        margin: 10px auto;
-        overflow: hidden;
-        position: relative;
+      .score-value.high-score {
+        color: #f39c12;
       }
-      #time-bar {
-        height: 100%;
-        width: 100%;
-        background: #118ab2;
-        border-radius: 15px;
-        transition: width 1s linear;
-      }
-      .blink {
-        animation: blinkAnim 0.5s linear infinite alternate;
-      }
-      @keyframes blinkAnim {
-        0% {
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
           opacity: 1;
         }
-        100% {
-          opacity: 0.3;
+      }
+
+      /* Game Card */
+      .game-card {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: 25px;
+        box-shadow: var(--shadow);
+        animation: slideUp 0.8s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
         }
       }
 
-      #score-bar {
-        width: 95%;
-        height: 40px;
-        background: #06d6a0;
-        border-radius: 20px;
-        margin: 10px auto;
-        display: flex;
-        justify-content: space-around;
-        align-items: center;
+      /* Level Selector */
+      .level-selector {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .level-title {
+        font-size: 1.3rem;
+        color: var(--primary-color);
+        margin-bottom: 15px;
         font-weight: bold;
-        color: #1d3557;
-        font-size: 1.2rem;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
       }
 
       .difficulty-buttons {
         display: flex;
         justify-content: center;
-        gap: 10px;
-        margin: 15px 0;
+        gap: 12px;
         flex-wrap: wrap;
       }
+
       .difficulty-btn {
-        padding: 8px 16px;
+        padding: 12px 24px;
         border: none;
-        border-radius: 10px;
-        font-size: 1rem;
+        border-radius: 15px;
+        font-size: 1.1rem;
+        font-weight: bold;
         cursor: pointer;
-        transition: all 0.3s;
-        font-weight: bold;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-      }
-      .difficulty-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-      }
-      .difficulty-btn.active {
-        transform: scale(1.05);
-        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.8);
-      }
-      #easy-btn {
-        background: #83c5be;
-        color: #fff;
-      }
-      #medium-btn {
-        background: #ffd166;
-        color: #333;
-      }
-      #hard-btn {
-        background: #ef476f;
-        color: #fff;
-      }
-      #current-level {
-        font-weight: bold;
-        margin: 10px 0;
-        font-size: 1.2rem;
-        color: #1d3557;
+        transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
       }
 
+      .difficulty-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        transition: left 0.5s;
+      }
+
+      .difficulty-btn:hover::before {
+        left: 100%;
+      }
+
+      .difficulty-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      .difficulty-btn.active {
+        transform: scale(1.1);
+        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.8),
+          0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      #easy-btn {
+        background: linear-gradient(135deg, #00b894, #00cec9);
+        color: #fff;
+      }
+
+      #medium-btn {
+        background: linear-gradient(135deg, #fdcb6e, #f39c12);
+        color: #fff;
+      }
+
+      #hard-btn {
+        background: linear-gradient(135deg, #ff7675, #d63031);
+        color: #fff;
+      }
+
+      /* Timer */
+      .timer-container {
+        margin: 20px 0;
+      }
+
+      .timer-label {
+        text-align: center;
+        font-size: 1rem;
+        color: #666;
+        margin-bottom: 8px;
+      }
+
+      .time-bar-container {
+        width: 100%;
+        height: 30px;
+        background: #dfe6e9;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .time-bar {
+        height: 100%;
+        width: 100%;
+        background: linear-gradient(90deg, #00cec9, #0984e3);
+        border-radius: 15px;
+        transition: width 1s linear, background 0.3s;
+        position: relative;
+      }
+
+      .time-bar::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        animation: shimmer 2s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      .time-bar.blink {
+        background: linear-gradient(90deg, #ff7675, #d63031);
+        animation: blinkAnim 0.5s linear infinite alternate;
+      }
+
+      @keyframes blinkAnim {
+        0% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0.5;
+        }
+      }
+
+      /* Question */
+      .question-container {
+        text-align: center;
+        margin: 25px 0;
+      }
+
+      .question-text {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #2d3436;
+        direction: ltr;
+        padding: 20px;
+        background: linear-gradient(135deg, #a8e6cf, #dcedc1);
+        border-radius: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        animation: popIn 0.5s ease-out;
+      }
+
+      @keyframes popIn {
+        0% {
+          opacity: 0;
+          transform: scale(0.8);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* Options */
+      .options-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin: 25px 0;
+      }
+
+      .option-btn {
+        padding: 20px;
+        background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+        border: none;
+        border-radius: 20px;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #2d3436;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .option-btn:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        background: linear-gradient(135deg, #fdcb6e, #f39c12);
+      }
+
+      .option-btn:active {
+        transform: translateY(-2px) scale(1.02);
+      }
+
+      .option-btn.correct {
+        background: linear-gradient(135deg, #00b894, #00cec9) !important;
+        color: #fff;
+        animation: correctPulse 0.6s;
+      }
+
+      .option-btn.wrong {
+        background: linear-gradient(135deg, #ff7675, #d63031) !important;
+        color: #fff;
+        animation: wrongShake 0.5s;
+      }
+
+      @keyframes correctPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.15);
+        }
+      }
+
+      @keyframes wrongShake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-10px);
+        }
+        75% {
+          transform: translateX(10px);
+        }
+      }
+
+      /* Start Button */
+      .start-btn {
+        width: 100%;
+        padding: 18px;
+        background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        color: #fff;
+        border: none;
+        border-radius: 20px;
+        font-size: 1.4rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 6px 20px rgba(108, 92, 231, 0.4);
+        margin-top: 20px;
+      }
+
+      .start-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(108, 92, 231, 0.6);
+      }
+
+      .start-btn:active {
+        transform: translateY(-1px);
+      }
+
+      /* Result Section */
+      .result-section {
+        margin-top: 25px;
+        text-align: center;
+      }
+
+      .result-title {
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        margin-bottom: 15px;
+        font-weight: bold;
+      }
+
+      .wrong-cards-container {
+        max-height: 300px;
+        overflow-y: auto;
+        margin: 15px 0;
+      }
+
+      .wrong-card {
+        background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+        border-radius: 15px;
+        padding: 15px;
+        margin: 10px 0;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        animation: slideIn 0.5s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .wrong-card .question-line {
+        font-size: 0.95rem;
+        color: #666;
+        margin-top: 8px;
+        display: block;
+      }
+
+      .wrong-card strong {
+        color: #d63031;
+      }
+
+      .progress-container {
+        width: 100%;
+        height: 35px;
+        background: #dfe6e9;
+        border-radius: 20px;
+        margin: 20px 0;
+        overflow: hidden;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #00b894, #00cec9);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: bold;
+        font-size: 1.2rem;
+        transition: width 1s ease-out;
+        box-shadow: 0 2px 10px rgba(0, 184, 148, 0.4);
+      }
+
+      /* Sparkles Effect */
+      .sparkle {
+        position: fixed;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 1000;
+        animation: sparkleAnim 1s ease-out forwards;
+      }
+
+      @keyframes sparkleAnim {
+        0% {
+          opacity: 1;
+          transform: scale(1) translate(0, 0);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(0.3) translate(var(--tx), var(--ty));
+        }
+      }
+
+      /* Emoji Feedback */
+      .feedback-emoji {
+        position: fixed;
+        font-size: 4rem;
+        pointer-events: none;
+        z-index: 1001;
+        animation: emojiFloat 1.5s ease-out forwards;
+      }
+
+      @keyframes emojiFloat {
+        0% {
+          opacity: 1;
+          transform: translateY(0) scale(0.5);
+        }
+        50% {
+          transform: translateY(-50px) scale(1.2);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-100px) scale(1);
+        }
+      }
+
+      /* Responsive Design */
       @media (max-width: 600px) {
-        body {
-          background: #a8dadc;
-          padding: 10px;
+        .header h1 {
+          font-size: 1.8rem;
         }
-        #game-container {
-          padding: 15px;
+
+        .score-board {
+          padding: 12px 15px;
         }
-        h1 {
+
+        .score-value {
           font-size: 1.5rem;
-          margin-top: 10px;
         }
-        .option {
+
+        .game-card {
+          padding: 20px;
+        }
+
+        .question-text {
+          font-size: 1.6rem;
           padding: 15px;
-          font-size: 1.2rem;
-          min-height: 50px;
         }
-        #question {
-          font-size: 1.2rem;
+
+        .options-container {
+          grid-template-columns: 1fr;
+          gap: 12px;
         }
-        #score-bar {
+
+        .option-btn {
+          padding: 18px;
+          font-size: 1.3rem;
+        }
+
+        .difficulty-btn {
+          padding: 10px 18px;
           font-size: 1rem;
         }
+
         .difficulty-buttons {
-          gap: 5px;
+          gap: 8px;
         }
-        .difficulty-btn {
-          padding: 6px 12px;
-          font-size: 0.9rem;
-        }
+      }
+
+      /* Scrollbar Styling */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        border-radius: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(135deg, #a29bfe, #6c5ce7);
       }
     </style>
   </head>
   <body>
-    <h1>🎯 بازی جمع و تفریق</h1>
-
-    <div id="score-bar">
-      <div>امتیاز: <span id="score-value">۰</span></div>
-      <div>بیشترین: <span id="high-score">۰</span></div>
+    <!-- Animated Background Shapes -->
+    <div class="bg-shapes">
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
     </div>
 
-    <div id="game-container">
-      <div id="current-level">سطح: ساده</div>
-      <div class="difficulty-buttons">
-        <button id="easy-btn" class="difficulty-btn active">ساده</button>
-        <button id="medium-btn" class="difficulty-btn">متوسط</button>
-        <button id="hard-btn" class="difficulty-btn">سخت</button>
+    <div class="main-container">
+      <!-- Header -->
+      <div class="header">
+        <h1>🎮 بازی ریاضی کلاس اولی‌ها 🎲</h1>
       </div>
-      <div id="timer">
-        <div id="time-container"><div id="time-bar"></div></div>
+
+      <!-- Score Board -->
+      <div class="score-board">
+        <div class="score-item">
+          <span class="score-label">⭐ امتیاز شما</span>
+          <span class="score-value" id="score-value">۰</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">🏆 بهترین رکورد</span>
+          <span class="score-value high-score" id="high-score">۰</span>
+        </div>
       </div>
-      <div id="question">برای شروع بازی دکمه شروع را بزنید</div>
-      <button
-        id="start-btn"
-        class="option"
-        style="background: #118ab2; color: white"
-      >
-        شروع
-      </button>
-      <div id="options"></div>
-      <div id="result"></div>
+
+      <!-- Game Card -->
+      <div class="game-card">
+        <!-- Level Selector -->
+        <div class="level-selector">
+          <div class="level-title" id="current-level">📊 سطح: ساده</div>
+          <div class="difficulty-buttons">
+            <button id="easy-btn" class="difficulty-btn active">
+              🟢 ساده
+            </button>
+            <button id="medium-btn" class="difficulty-btn">
+              🟡 متوسط
+            </button>
+            <button id="hard-btn" class="difficulty-btn">🔴 سخت</button>
+          </div>
+        </div>
+
+        <!-- Timer -->
+        <div class="timer-container">
+          <div class="timer-label">⏱️ زمان باقی‌مانده</div>
+          <div class="time-bar-container">
+            <div class="time-bar" id="time-bar"></div>
+          </div>
+        </div>
+
+        <!-- Question -->
+        <div class="question-container">
+          <div class="question-text" id="question">
+            برای شروع بازی دکمه زیر را بزنید 👇
+          </div>
+        </div>
+
+        <!-- Options -->
+        <div class="options-container" id="options"></div>
+
+        <!-- Start Button -->
+        <button class="start-btn" id="start-btn">🚀 شروع بازی</button>
+
+        <!-- Result Section -->
+        <div class="result-section" id="result"></div>
+      </div>
     </div>
 
+    <!-- Sound Effects -->
     <audio
       id="correct-sound"
       src="https://cdn.pixabay.com/audio/2022/03/10/audio_2318350b97.mp3"
@@ -306,6 +747,10 @@
     <audio
       id="wrong-sound"
       src="https://cdn.pixabay.com/audio/2022/01/18/audio_3e20685eb0.mp3"
+    ></audio>
+    <audio
+      id="win-sound"
+      src="https://cdn.pixabay.com/audio/2022/03/24/audio_c8c8a73467.mp3"
     ></audio>
 
     <script>
